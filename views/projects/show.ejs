@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div><a href="/projects" class="small">&larr; Projects</a><h2 class="mb-0"><%= project.name %></h2><p class="text-muted"><%= project.description %></p></div>
+  <% if (user.role === 'pm') { %>
+  <form method="post" action="/projects/<%= project.id %>/delete" onsubmit="return confirm('Delete this project and all its tasks?')">
+    <button class="btn btn-outline-danger btn-sm">Delete project</button></form>
+  <% } %>
+</div>
+<% if (user.role === 'pm') { %>
+<div class="card mb-4"><div class="card-body">
+  <h6>Add task</h6>
+  <form method="post" action="/projects/<%= project.id %>/tasks" class="row g-2" novalidate>
+    <div class="col-md-3"><input name="title" class="form-control" placeholder="Title"></div>
+    <div class="col-md-3"><input name="description" class="form-control" placeholder="Description"></div>
+    <div class="col-md-2"><input type="date" name="deadline" class="form-control"></div>
+    <div class="col-md-2"><select name="assigned_to" class="form-select"><option value="">Unassigned</option>
+      <% members.forEach(m => { %><option value="<%= m.id %>"><%= m.name %></option><% }) %></select></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+  </form>
+</div></div>
+<% } %>
+<div class="row g-3">
+<% columns.forEach(col => { const list = tasks.filter(t => t.status === col.key); %>
+  <div class="col-md-4"><div class="card"><div class="card-header fw-bold"><%= col.label %> <span class="badge bg-secondary"><%= list.length %></span></div>
+  <div class="list-group list-group-flush">
+    <% list.forEach(t => { %>
+    <a href="/tasks/<%= t.id %>" class="list-group-item list-group-item-action">
+      <div class="fw-semibold"><%= t.title %></div>
+      <div class="small text-muted"><%= t.assignee || 'Unassigned' %><% if (t.deadline) { %> · due <%= t.deadline %><% } %></div>
+    </a>
+    <% }) %>
+    <% if (!list.length) { %><div class="list-group-item text-muted small">Empty</div><% } %>
+  </div></div></div>
+<% }) %>
+</div>
+<%- include('../partials/footer') %>
