@@ -1,41 +1,208 @@
-# Mini Trello (Proyek Akhir, Soal 2)
+# Mini Trello – Sistem Manajemen Proyek dan Tugas
 
-Node.js + Express + MySQL (mysql2/promise pool) + EJS/Bootstrap, with bcrypt, express-session and Joi.
+## Deskripsi
 
-## Run
-1. `npm install`
-2. Copy `.env.example` to `.env` and set your MySQL credentials
-3. `npm run migrate` (drops and recreates all tables, then seeds demo data)
-4. `npm start`, then open http://localhost:3000
+Mini Trello merupakan aplikasi berbasis web yang dikembangkan sebagai bagian dari tugas akhir mata kuliah Pemrograman Berbasis Web (PBWEB).
 
-Demo logins (password `password123`): `pm@example.com`, `member1@example.com`, `member2@example.com`
+Aplikasi ini dirancang untuk membantu pengguna dalam mengelola proyek dan tugas secara terorganisir. Pengguna dapat melakukan registrasi, login, membuat proyek, serta mengelola tugas dalam setiap proyek melalui antarmuka web yang sederhana.
 
-## Structure
+Aplikasi ini dibangun menggunakan Node.js dan Express.js sebagai teknologi backend, MySQL sebagai sistem pengelolaan database, serta EJS untuk menampilkan halaman web secara dinamis.
+
+## Fitur Aplikasi
+
+- **Autentikasi Pengguna:** Pengguna dapat melakukan registrasi dan login.
+- **Manajemen Proyek:** Pengguna dapat membuat dan mengelola proyek.
+- **Manajemen Tugas:** Pengguna dapat membuat, melihat, dan mengelola tugas dalam proyek.
+- **Validasi Input:** Memastikan data yang dimasukkan pengguna sesuai dengan ketentuan menggunakan Joi.
+- **Middleware Autentikasi:** Melindungi halaman dan fitur yang membutuhkan autentikasi.
+- **Penanganan Error:** Mengelola kesalahan melalui middleware.
+- **Integrasi Database:** Menyimpan data aplikasi menggunakan MySQL.
+- **Komentar:** Mendukung pengelolaan komentar terkait tugas.
+
+## Teknologi yang Digunakan
+
+| Teknologi | Kegunaan |
+|---|---|
+| Node.js | Menjalankan JavaScript pada sisi server |
+| Express.js | Framework untuk membangun backend |
+| MySQL | Sistem manajemen database |
+| MySQL2 | Menghubungkan aplikasi dengan MySQL |
+| EJS | Menampilkan halaman web secara dinamis |
+| Joi | Validasi data pengguna |
+| bcrypt | Mengamankan password dengan hashing |
+| express-session | Mengelola sesi pengguna |
+| dotenv | Mengelola konfigurasi environment |
+
+## Struktur Folder
+
+```text
+mini-trello/
+│
+├── app.js
+├── migrate.js
+├── package.json
+├── package-lock.json
+├── .env
+├── .gitignore
+├── README.md
+│
+├── src/
+│   ├── config/
+│   │   └── db.js
+│   │
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── projectController.js
+│   │   └── taskController.js
+│   │
+│   ├── middleware/
+│   │   ├── auth.js
+│   │   ├── errorHandler.js
+│   │   └── validate.js
+│   │
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── projectRoutes.js
+│   │   └── taskRoutes.js
+│   │
+│   ├── schemas/
+│   │   ├── authSchema.js
+│   │   ├── projectSchema.js
+│   │   └── taskSchema.js
+│   │
+│   └── services/
+│       ├── commentService.js
+│       ├── projectService.js
+│       ├── taskService.js
+│       └── userService.js
+│
+└── views/
+    ├── auth/
+    │   ├── login.ejs
+    │   └── register.ejs
+    │
+    ├── projects/
+    │   ├── index.ejs
+    │   └── show.ejs
+    │
+    ├── tasks/
+    │   └── show.ejs
+    │
+    ├── partials/
+    │   ├── header.ejs
+    │   └── footer.ejs
+    │
+    └── error.ejs
 ```
-app.js              entry point: session, flash, routes, error handlers
-migrate.js          drop + create tables, seed
-src/config          db.js (connection pool)
-src/routes          URL -> middleware -> controller
-src/middleware      auth.js (login + RBAC), validate.js (Joi), errorHandler.js
-src/schemas         Joi schemas
-src/controllers     request/response logic
-src/services        all SQL (parameterized queries)
-views               EJS templates
+
+## Persyaratan Sistem
+
+Sebelum menjalankan aplikasi, pastikan perangkat sudah memiliki:
+
+- Node.js
+- npm
+- MySQL Server
+
+## Cara Instalasi dan Menjalankan Aplikasi
+
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/Tavonga03/UAS-PBWEB.git
 ```
 
-## "Who works where" feature
-- Member login: dashboard lists every project (Work A, B, C...) they are assigned to, with their tasks and status.
-- PM login: team overview table shows which member works on which project and how many tasks are done.
-- Membership is derived from task assignment (no extra table), so assigning a task is what puts someone on a project.
+### 2. Masuk ke Folder Project
 
-## Demo checklist (Bab III)
-- Register and log in as PM and as Member (screenshots of both)
-- Submit a form with empty fields: forms use `novalidate`, so Joi rejects it on the server
-- Member opens a PM-only action: 403 (RBAC)
-- Delete a project: its tasks and comments disappear (ON DELETE CASCADE); delete a member: their tasks become unassigned (SET NULL)
+```bash
+cd UAS-PBWEB
+```
 
+### 3. Install Dependencies
 
-npm install dotenv
+```bash
 npm install
+```
+
+Perintah ini digunakan untuk menginstal seluruh library dan package yang dibutuhkan aplikasi.
+
+### 4. Konfigurasi Environment
+
+Buat file `.env` pada folder utama project.
+
+Contoh konfigurasi:
+
+```env
+PORT=3000
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=password_mysql_kamu
+DB_NAME=mini_trello
+SESSION_SECRET=secret_key_kamu
+```
+
+Sesuaikan nama variabel dengan konfigurasi yang digunakan pada file `src/config/db.js` dan `app.js`.
+
+### 5. Membuat Database
+
+Pastikan MySQL Server sudah berjalan, kemudian buat database:
+
+```sql
+CREATE DATABASE mini_trello;
+```
+
+### 6. Menjalankan Database Migration
+
+```bash
 npm run migrate
+```
+
+Perintah ini digunakan untuk membuat tabel-tabel database yang diperlukan oleh aplikasi.
+
+### 7. Menjalankan Aplikasi
+
+```bash
 npm start
+```
+
+Jika aplikasi berhasil dijalankan, buka browser dan akses:
+
+http://localhost:3000
+
+## Akun Demo
+
+Aplikasi menyediakan beberapa akun demo setelah proses migration berhasil dijalankan.
+
+| Peran | Email | Password |
+|---|---|---|
+| Project Manager | pm@example.com | password123 |
+| Member 1 | member1@example.com | password123 |
+| Member 2 | member2@example.com | password123 |
+
+## Arsitektur Aplikasi
+
+Aplikasi menggunakan struktur backend yang memisahkan beberapa bagian utama:
+
+1. **Routes:** Menentukan alamat endpoint yang dapat diakses pengguna.
+2. **Controllers:** Mengatur proses penerimaan request dan pengiriman response.
+3. **Services:** Menangani logika aplikasi dan operasi database.
+4. **Schemas:** Melakukan validasi terhadap data yang dikirimkan pengguna.
+5. **Middleware:** Menangani autentikasi, validasi, dan error.
+6. **Views:** Menampilkan halaman antarmuka menggunakan EJS.
+
+## Identitas Pengembang
+
+**Nama:** Tavonga
+
+**Mata Kuliah:** Pemrograman Berbasis Web (PBWEB)
+
+**Jenis Tugas:** Ujian Akhir Semester (UAS)
+
+**Universitas:** Universitas Sanata Dharma
+
+## Repository GitHub
+
+https://github.com/Tavonga03/UAS-PBWEB
+
+---
+
+Aplikasi ini dikembangkan sebagai proyek Ujian Akhir Semester mata kuliah Pemrograman Berbasis Web dengan menggunakan Node.js, Express.js, MySQL, dan EJS.
