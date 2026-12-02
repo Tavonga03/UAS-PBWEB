@@ -191,7 +191,9 @@ Aplikasi menggunakan struktur backend yang memisahkan beberapa bagian utama:
 
 ## Identitas Pengembang
 
-**Nama:** Tavonga
+**Nama Anggota:** 
+**TAVONGA JOHN JUNIOR GWENHURE**
+**GILBET GAFFIN PRAMUDYA**
 
 **Mata Kuliah:** Pemrograman Berbasis Web (PBWEB)
 
