@@ -1,8 +1,8 @@
 const db = require('../config/db');
 const { httpError } = require('../middleware/errorHandler');
 
-// What appears on the dashboard depends on the role.
-// PM: projects they created. Member: only projects where at least one task is assigned to them (JOIN + GROUP BY).
+// Isi dashboard bergantung pada role.
+// PM: project yang ia buat. Member: hanya project yang punya minimal satu task untuknya (JOIN + GROUP BY).
 exports.listFor = async (user) => {
   if (user.role === 'pm') {
     return (await db.execute(
@@ -14,14 +14,14 @@ exports.listFor = async (user) => {
     [user.id]))[0];
 };
 
-// MEMBER VIEW ("where am I working?"): every task assigned to this user, with its project.
+// TAMPILAN MEMBER ("saya bekerja di mana?"): semua task milik user ini beserta project-nya.
 exports.workloadForUser = async (userId) =>
   (await db.execute(
     'SELECT t.id, t.title, t.status, t.deadline, p.id AS project_id, p.name AS project_name FROM tasks t JOIN projects p ON p.id = t.project_id WHERE t.assigned_to = ? ORDER BY p.name, t.deadline IS NULL, t.deadline',
     [userId]))[0];
 
-// PM VIEW ("who is working where?"): for the PM's projects, how many tasks each member has and how many are done.
-// GROUP BY user + project gives one row per (member, project) pair; SUM(status='done') counts finished tasks.
+// TAMPILAN PM ("siapa bekerja di mana?"): untuk project milik PM, berapa task tiap anggota dan berapa yang selesai.
+// GROUP BY user + project menghasilkan satu baris per pasangan (anggota, project); SUM(status='done') menghitung task selesai.
 exports.teamOverview = async (pmId) =>
   (await db.execute(
     "SELECT u.id AS user_id, p.id AS project_id, p.name AS project_name, COUNT(t.id) AS total, SUM(t.status = 'done') AS done FROM tasks t JOIN users u ON u.id = t.assigned_to JOIN projects p ON p.id = t.project_id WHERE p.created_by = ? GROUP BY u.id, p.id, p.name ORDER BY p.name",
@@ -33,16 +33,20 @@ exports.create = async (name, description, userId) =>
 exports.find = async (id) => (await db.execute('SELECT * FROM projects WHERE id = ?', [id]))[0][0];
 exports.remove = async (id) => db.execute('DELETE FROM projects WHERE id = ?', [id]);
 
-// Access rule used for authorization: a PM can open only projects they own;
-// a member only projects where a task is assigned to them (SELECT 1 ... LIMIT 1 = cheap existence check).
+// REST API: mengubah nama/deskripsi project (PUT /api/projects/:id).
+exports.update = async (id, name, description) =>
+  db.execute('UPDATE projects SET name = ?, description = ? WHERE id = ?', [name, description || null, id]);
+
+// Aturan akses untuk otorisasi: PM hanya boleh membuka project miliknya;
+// Member hanya project yang punya task untuknya (SELECT 1 ... LIMIT 1 = cek keberadaan yang ringan).
 exports.canView = async (user, project) => {
   if (user.role === 'pm') return project.created_by === user.id;
   const [rows] = await db.execute('SELECT 1 FROM tasks WHERE project_id = ? AND assigned_to = ? LIMIT 1', [project.id, user.id]);
   return rows.length > 0;
 };
 
-// The single gatekeeper for project pages. 404 if the id does not exist, 403 if it exists but is not yours.
-// ownerOnly=true is for destructive/PM actions (delete project, add task).
+// Penjaga tunggal untuk halaman/endpoint project. 404 jika id tidak ada, 403 jika ada tetapi bukan milik/akses user.
+// ownerOnly=true dipakai untuk aksi PM yang berbahaya (hapus project, ubah project, tambah task).
 exports.getAuthorized = async (user, id, ownerOnly = false) => {
   const p = await exports.find(id);
   if (!p) throw httpError(404, 'Project not found');
@@ -50,3 +54,4 @@ exports.getAuthorized = async (user, id, ownerOnly = false) => {
   if (!ok) throw httpError(403, 'You do not have access to this project.');
   return p;
 };
+

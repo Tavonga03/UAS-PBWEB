@@ -2,14 +2,15 @@ const db = require('../config/db');
 const projects = require('./projectService');
 const { httpError } = require('../middleware/errorHandler');
 
+// Tiga kolom papan kanban: key = nilai di database, label = teks yang tampil.
 exports.STATUSES = [
   { key: 'todo', label: 'To Do' },
   { key: 'in_progress', label: 'In Progress' },
   { key: 'done', label: 'Done' },
 ];
 
-// LEFT JOIN so tasks with no assignee (assigned_to NULL) still appear.
-// ORDER BY 'deadline IS NULL' puts tasks without a deadline last.
+// LEFT JOIN supaya task tanpa penanggung jawab (assigned_to NULL) tetap tampil.
+// ORDER BY 'deadline IS NULL' menaruh task tanpa deadline di urutan paling akhir.
 exports.listByProject = async (pid) =>
   (await db.execute(
     'SELECT t.*, u.name AS assignee FROM tasks t LEFT JOIN users u ON u.id = t.assigned_to WHERE t.project_id = ? ORDER BY t.deadline IS NULL, t.deadline',
@@ -27,8 +28,13 @@ exports.create = async (pid, { title, description, deadline, assigned_to }) =>
 exports.setStatus = async (id, status) => db.execute('UPDATE tasks SET status = ? WHERE id = ?', [status, id]);
 exports.remove = async (id) => db.execute('DELETE FROM tasks WHERE id = ?', [id]);
 
-// Same idea as projectService.getAuthorized but for one task: PM must own the parent project,
-// a member must have access to the project. Prevents opening someone else's task by guessing /tasks/<id> (IDOR).
+// REST API: mengubah seluruh data task (PUT /api/tasks/:id). Status diubah terpisah lewat setStatus().
+exports.update = async (id, { title, description, deadline, assigned_to }) =>
+  db.execute('UPDATE tasks SET title = ?, description = ?, deadline = ?, assigned_to = ? WHERE id = ?',
+    [title, description || null, deadline || null, assigned_to || null, id]);
+
+// Idenya sama dengan projectService.getAuthorized tetapi untuk satu task: PM harus pemilik project induknya,
+// Member harus punya akses ke project itu. Mencegah membuka task orang lain dengan menebak /tasks/<id> (IDOR).
 exports.getAuthorized = async (user, id) => {
   const t = await exports.find(id);
   if (!t) throw httpError(404, 'Task not found');

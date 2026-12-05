@@ -7,17 +7,20 @@ const { notFound, errorHandler } = require('./src/middleware/errorHandler');
 const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+// Membaca data form HTML (application/x-www-form-urlencoded) menjadi req.body.
 app.use(express.urlencoded({ extended: false }));
-// express-session: after login the user is stored server-side in req.session; the browser only keeps a session-id cookie.
-// httpOnly = JavaScript in the page cannot read the cookie (protects against XSS cookie theft).
+// Membaca body berformat JSON menjadi req.body (dipakai REST API / Postman: Body -> raw -> JSON).
+app.use(express.json());
+// express-session: setelah login, data user disimpan di server (req.session); browser hanya menyimpan cookie berisi session-id.
+// httpOnly = JavaScript di halaman tidak bisa membaca cookie (mencegah pencurian cookie lewat XSS).
 app.use(session({
   secret: process.env.SESSION_SECRET || 'dev-secret',
   resave: false,
   saveUninitialized: false,
   cookie: { httpOnly: true, maxAge: 2 * 60 * 60 * 1000 },
 }));
-// Makes 'user' and a one-time 'flash' message available in every EJS view.
-// Flash = message saved in the session, shown once after a redirect, then deleted.
+// Membuat 'user' dan pesan 'flash' sekali-tampil tersedia di semua view EJS.
+// Flash = pesan yang disimpan di sesi, ditampilkan sekali setelah redirect, lalu dihapus.
 app.use((req, res, next) => {
   res.locals.user = req.session.user || null;
   res.locals.flash = req.session.flash || null;
@@ -26,9 +29,12 @@ app.use((req, res, next) => {
 });
 
 app.get('/', (req, res) => res.redirect(req.session.user ? '/projects' : '/login'));
+// REST API (JSON) di bawah /api. Halaman web EJS di bawahnya tetap berjalan seperti semula.
+app.use('/api', require('./src/routes/apiRoutes'));
 app.use(require('./src/routes/authRoutes'));
 app.use(require('./src/routes/projectRoutes'));
 app.use(require('./src/routes/taskRoutes'));
+// notFound dan errorHandler harus paling akhir, setelah semua route di atas.
 app.use(notFound);
 app.use(errorHandler);
 
