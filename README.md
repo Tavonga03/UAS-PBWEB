@@ -802,5 +802,5 @@ Routing, middleware, controller, service (SQL), dan view dipisah ke folder masin
 
 | Nama | NIM | Peran |
 |---|---|---|
-| (Anggota 1) | (NIM) | (bagian yang dikerjakan) |
-| (Anggota 2) | (NIM) | (bagian yang dikerjakan) |
+|TAVONGA JOHN JUNIOR GWENHURE  | 255314082 | 
+| GILBERT GAFFIN PRAMUDYA  | 255314086| 
