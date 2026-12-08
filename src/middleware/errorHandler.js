@@ -16,7 +16,7 @@ exports.errorHandler = (err, req, res, next) => {
   if (isApi(req)) {
     const message = status === 500 ? 'Terjadi kesalahan pada server.'
       : err.type === 'entity.parse.failed' ? 'Format JSON pada body tidak valid.' // JSON rusak, ditolak oleh express.json()
-      : err.message;
+        : err.message;
     return res.status(status).json({ success: false, message });
   }
   res.status(status).render('error', {
